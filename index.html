@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2次関数をうごかして学ぼう</title>
+<meta name="claude:search" content="高校1年生向けの数学学習ページ。スライダーで2次関数のグラフを動かして頂点・軸・開き方を確かめ、平方完成を自分で穴埋めして解き、定義域あり・なし、軸・頂点・定義域が文字 t の式でも場合分けして最大値・最小値を調べ、グラフ・頂点・平方完成・最大最小の4択クイズに挑戦できる。方眼紙のような見た目の教材アプリ。">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f6f2;--card:#fff;--ink:#1d2b3a;--sub:#5a6b7a;--line:#d3dfd7;--curve:#1f5fbf;--vtx:#e8590c;--axis:#0f766e;--ok:#15803d;--ng:#b91c1c;--soft:#e3efe7;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121c1b;--card:#1a2827;--ink:#e8f0ec;--sub:#9fb3ac;--line:#2f4441;--curve:#6aa6ff;--vtx:#ff9253;--axis:#4fd1c0;--ok:#4ade80;--ng:#f87171;--soft:#233735;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121c1b;--card:#1a2827;--ink:#e8f0ec;--sub:#9fb3ac;--line:#2f4441;--curve:#6aa6ff;--vtx:#ff9253;--axis:#4fd1c0;--ok:#4ade80;--ng:#f87171;--soft:#233735;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;line-height:1.7;
+background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px;background-attachment:fixed}
+main{max-width:980px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:clamp(1.5rem,4.5vw,2.2rem);font-weight:900;margin:6px 0 2px}
+h1 span{color:var(--curve)}
+.lead{color:var(--sub);margin:0 0 14px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+nav button{font:inherit;font-weight:700;padding:8px 16px;border:2px solid var(--ink);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer}
+nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--vtx);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:14px}
+canvas{width:100%;aspect-ratio:1;display:block;border-radius:8px;background:var(--card)}
+.eq{font-size:clamp(1.25rem,4vw,1.7rem);font-weight:900;text-align:center;margin:4px 0 10px;overflow-wrap:anywhere}
+.row{display:grid;grid-template-columns:2.2em 1fr 5.2em;align-items:center;gap:8px;margin:6px 0}
+.row b{font-size:1.2rem}.row output{text-align:right;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--curve);height:28px}
+.facts{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:4px}
+.facts li{background:var(--soft);border-radius:8px;padding:5px 10px;font-size:.95rem}
+.facts em{font-style:normal;font-weight:900;color:var(--vtx)}
+.hint{font-size:.9rem;color:var(--sub);margin:10px 0 0}
+.steps{display:grid;gap:8px;margin-top:6px}
+.steps div{background:var(--soft);border-radius:8px;padding:8px 12px;font-size:1.02rem;overflow-wrap:anywhere}
+.steps small{display:block;color:var(--sub);font-size:.82rem}
+.ans{display:grid;gap:8px;margin-top:10px}
+.ans button{font:inherit;font-weight:700;font-size:1.05rem;text-align:left;padding:10px 14px;border:2px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+.ans button.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.ans button.ng{background:var(--ng);color:#fff;border-color:var(--ng)}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.ctl button{font:inherit;font-weight:700;padding:7px 14px;border:2px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--bg);cursor:pointer}
+.msg{min-height:3.2em;margin-top:8px;font-weight:700}
+.steps input{width:3.6em;font:inherit;text-align:center;border:2px solid var(--ink);border-radius:6px;background:var(--card);color:var(--ink);margin:0 2px}
+.steps input.ok{border-color:var(--ok)}.steps input.ng{border-color:var(--ng)}
+.steps button{font:inherit;font-weight:700;margin-left:8px;padding:2px 12px;border:2px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--bg);cursor:pointer}
+#dom4 .row{grid-template-columns:3em 1fr 5.2em}
+.num{width:5.2em;font:inherit;font-weight:700;text-align:right;border:2px solid var(--ink);border-radius:6px;background:var(--card);color:var(--ink);padding:1px 4px}
+.row .num{width:100%}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 2px;line-height:1.15;font-size:.85em}
+.fr i{font-style:normal;padding:0 3px}
+.fr i:first-child{border-bottom:2px solid currentColor}
+label.chk{display:flex;gap:6px;align-items:center;font-size:.92rem;margin-top:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>2次関数を<span>うごかして</span>学ぼう</h1>
+<p class="lead">スライダーを動かして、グラフがどう変わるか確かめよう。</p>
+<nav role="tablist">
+<button role="tab" aria-selected="true" data-t="t1">① 頂点の式でグラフを見る</button>
+<button role="tab" aria-selected="false" data-t="t2">② 平方完成にチャレンジ</button>
+<button role="tab" aria-selected="false" data-t="t4">③ 最大・最小</button>
+<button role="tab" aria-selected="false" data-t="t3">④ クイズ</button>
+</nav>
+<div id="rngw" style="margin:0 0 10px;display:flex;gap:6px 18px;flex-wrap:wrap"><label class="chk" style="margin:0">グラフの表示範囲 ± <input type="number" class="num" id="rng" value="8" min="2" max="200" step="1"> (x・y とも)</label><label class="chk" style="margin:0"><input type="checkbox" id="ctr" checked> 頂点を中心にする</label><span class="ctl" style="margin:0"><button id="pan0">位置をもどす</button></span><span class="hint" style="margin:0">グラフをつかんで動かせます</span></div>
+
+<section id="t1" class="grid">
+<div class="card"><canvas id="c1" role="img" aria-label="2次関数のグラフ"></canvas></div>
+<div class="card">
+<div class="eq" id="eq1"></div>
+<div class="row"><b>a</b><input type="range" id="a1" min="-4" max="4" step="0.5" value="1"><output id="a1o"></output></div>
+<div class="row"><b>p</b><input type="range" id="p1" min="-6" max="6" step="1" value="0"><output id="p1o"></output></div>
+<div class="row"><b>q</b><input type="range" id="q1" min="-6" max="6" step="1" value="0"><output id="q1o"></output></div>
+<ul class="facts" id="f1"></ul>
+<label class="chk"><input type="checkbox" id="ref1" checked> 基準の y = x² を薄く表示</label>
+<p class="hint">a:開き方と向き ／ p:左右の移動 ／ q:上下の移動</p>
+</div>
+</section>
+
+<section id="t2" class="grid" hidden>
+<div class="card"><canvas id="c2" role="img" aria-label="平方完成した式のグラフ"></canvas></div>
+<div class="card">
+<div class="eq" id="eq2"></div>
+<p class="hint" style="margin:0 0 6px">この式を y = a(x − p)² + q の形に直そう。□に数を入れて「確認」を押してね(負の数は −3 のように入力)。</p>
+<div class="steps" id="st2"></div>
+<div class="msg" id="msg2" aria-live="polite"></div>
+<div class="ctl"><button id="hint2">ヒント</button><button id="new2">新しい問題</button></div>
+<div style="margin-top:14px;padding-top:10px;border-top:2px dashed var(--line)"><b>自分の式で挑戦:</b> y = ax² + bx + c の a, b, c を入れてね
+<div class="ctl" style="flex-wrap:nowrap;gap:6px"><b>a</b><input class="num" id="ua" value="1" style="width:4.4em"><b>b</b><input class="num" id="ub" value="-4" style="width:4.4em"><b>c</b><input class="num" id="uc" value="1" style="width:4.4em"></div>
+<div class="ctl"><button id="use2">この式で挑戦</button></div></div>
+</div>
+</section>
+
+<section id="t4" class="grid" hidden>
+<div class="card"><canvas id="c4" role="img" aria-label="最大値・最小値のグラフ"></canvas></div>
+<div class="card">
+<div class="eq" id="eq4"></div>
+<div class="row"><b>a</b><input type="range" id="a4" min="-4" max="4" step="0.5" value="1"><output id="a4o"></output></div>
+<div class="row"><b>p</b><input type="range" id="p4" min="-6" max="6" step="1" value="1"><output id="p4o"></output></div>
+<div class="row"><b>q</b><input type="range" id="q4" min="-6" max="6" step="1" value="-2"><output id="q4o"></output></div>
+<label class="chk">文字(t)を含む問題:&nbsp;<select id="var4" class="num" style="width:auto;text-align:left"><option value="0">なし(数だけ)</option><option value="axis">軸が文字(軸 x = t が動く)</option><option value="dom">定義域が文字(t ≦ x ≦ t + w)</option><option value="free">自由設定(軸・頂点のy・定義域が t の式)</option></select></label>
+<label class="chk"><input type="checkbox" id="dm4"> 定義域を指定する</label>
+<div id="dom4" hidden>
+<div class="row"><b>x≧</b><input type="range" id="lo4" min="-8" max="7" step="1" value="-1"><output id="lo4o"></output></div>
+<div class="row" id="hirow"><b>x≦</b><input type="range" id="hi4" min="-7" max="8" step="1" value="3"><output id="hi4o"></output></div>
+<div class="row" id="wrow" hidden><b>幅w</b><input type="range" id="w4" min="1" max="10" step="1" value="3"><output id="w4o"></output></div>
+</div>
+<div id="free4" hidden></div>
+<ul class="facts" id="f4"></ul>
+<label class="chk"><input type="checkbox" id="hide4"> 答えを隠して、自分で予想する</label>
+<p class="hint">定義域がないときは頂点だけを見る。あるときは、頂点が定義域に入るかどうかで比べる場所が変わるよ。</p>
+</div>
+</section>
+
+<section id="t3" class="grid" hidden>
+<div class="card"><canvas id="c3" role="img" aria-label="クイズのグラフ"></canvas><div class="eq" id="qbox" hidden style="padding:22px 0"></div></div>
+<div class="card">
+<b id="q3t">このグラフの式はどれ?</b>
+<div class="ans" id="ans3"></div>
+<div class="msg" id="msg3" aria-live="polite"></div>
+<div class="ctl"><button id="next3" hidden>次の問題</button><span id="score3">正解 0 / 0</span></div>
+<p class="hint" id="h3">ヒント:頂点の位置と、上に開くか下に開くかを見よう。</p>
+</div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const gcd=(x,y)=>y?gcd(y,x%y):Math.abs(x);
+function frac(n,d){if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;n/=g;d/=g;if(d===1)return String(n).replace('-','−');return (n<0?'−':'')+Math.abs(n)+'/'+d}
+const num=v=>{if(Number.isInteger(v))return String(v).replace('-','−');for(let d=2;d<=12;d++){const n=Math.round(v*d);if(Math.abs(n/d-v)<1e-9)return frac(n,d)}return String(Math.round(v*100)/100).replace('-','−')};
+function coef(a){return a===1?'':a===-1?'−':num(a)}
+function vform(a,p,q){
+ let s='y = '+coef(a);
+ s+=p===0?'x²':'(x '+(p>0?'−':'+')+' '+num(Math.abs(p))+')²';
+ if(q>0)s+=' + '+num(q);else if(q<0)s+=' − '+num(Math.abs(q));
+ return s}
+function gform(a,b,c){
+ let s='y = '+coef(a)+'x²';
+ if(b)s+=(b>0?' + ':' − ')+(Math.abs(b)===1?'':num(Math.abs(b)))+'x';
+ if(c)s+=(c>0?' + ':' − ')+num(Math.abs(c));
+ return s}
+let R=8,CX=0,CY=0,PX=0,PY=0,VM=false;
+function ft(g,s,x,y){const sz=+g.font.match(/(\d+)px/)[1],al=g.textAlign;g.textAlign='left';
+ s.split(/(−?\d+\/\d+)/).forEach(t=>{const m=t.match(/^(−?\d+)\/(\d+)$/);
+  if(m){const f=Math.round(sz*.8),yb=y-sz*.32;g.save();g.font=g.font.replace(/\d+px/,f+'px');const w=Math.max(g.measureText(m[1]).width,g.measureText(m[2]).width)+4;
+   g.textAlign='center';g.fillText(m[1],x+w/2,yb-2);g.fillText(m[2],x+w/2,yb+f);g.restore();g.fillRect(x,yb-.6,w,1.5);x+=w+3}
+  else if(t){g.fillText(t,x,y);x+=g.measureText(t).width}});g.textAlign=al}
+function fitR(v){const u=Math.max(2,Math.round(+$('rng').value)||8);R=Math.max(u,Math.ceil(Math.max(...v.map(Math.abs)))+1)}
+function view(p,q,xs,ys){if($('ctr').checked&&!VM){CX=p;CY=q;fitR(xs.map(x=>x-p).concat(ys.map(y=>y-q)))}else{CX=CY=0;fitR(xs.concat(ys))}CX+=PX;CY+=PY}
+function draw(cv,a,p,q,ref,blank){
+ const dpr=window.devicePixelRatio||1,W=cv.clientWidth;
+ cv.width=cv.height=W*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
+ const u=W/(2*R),X=x=>(x-CX+R)*u,Y=y=>(CY+R-y)*u;
+ g.clearRect(0,0,W,W);g.lineWidth=1;g.font=(W>380?12:10)+'px sans-serif';
+ const ts=R<=10?1:R<=20?2:R<=50?5:R<=100?10:20;
+ const tk=c=>{const o=[];for(let i=Math.ceil((c-R)/ts)*ts;i<=c+R;i+=ts)o.push(i);return o};
+ tk(CX).forEach(i=>{g.strokeStyle=css('--line');g.beginPath();g.moveTo(X(i),0);g.lineTo(X(i),W);g.stroke()});
+ tk(CY).forEach(i=>{g.strokeStyle=css('--line');g.beginPath();g.moveTo(0,Y(i));g.lineTo(W,Y(i));g.stroke()});
+ g.strokeStyle=css('--ink');g.lineWidth=2;g.beginPath();g.moveTo(X(CX-R),Y(0));g.lineTo(X(CX+R),Y(0));g.moveTo(X(0),Y(CY+R));g.lineTo(X(0),Y(CY-R));g.stroke();
+ g.fillStyle=css('--sub');g.textAlign='center';
+ const ly=Math.min(W-5,Math.max(12,Y(0)+14)),lx=Math.min(W-4,Math.max(28,X(0)-4));tk(CX).forEach(i=>{if(i!==0&&(i/ts)%2===0)g.fillText(i,X(i),ly)});g.textAlign='right';tk(CY).forEach(i=>{if(i!==0&&(i/ts)%2===0)g.fillText(i,lx,Y(i)+4)});g.textAlign='center';
+ g.fillText('x',W-10,Math.min(W-18,Math.max(12,Y(0)-6)));g.fillText('y',Math.min(W-14,Math.max(10,X(0)+10)),12);
+ const plot=(f,col,w,dash)=>{g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);g.beginPath();let on=false;
+  for(let px=0;px<=W;px+=2){const x=px/u-R+CX,y=f(x);if(Math.abs(y-CY)>R*3){on=false;continue}const py=Y(y);if(on)g.lineTo(px,py);else{g.moveTo(px,py);on=true}}g.stroke();g.setLineDash([])};
+ if(blank)return;if(ref)plot(x=>x*x,css('--sub'),1.5,[4,4]);
+ g.save();g.beginPath();g.rect(0,0,W,W);g.clip();
+ g.strokeStyle=css('--axis');g.lineWidth=2;g.setLineDash([6,5]);g.beginPath();g.moveTo(X(p),0);g.lineTo(X(p),W);g.stroke();g.setLineDash([]);
+ plot(x=>a*(x-p)*(x-p)+q,css('--curve'),3.5);
+ g.fillStyle=css('--vtx');g.beginPath();g.arc(X(p),Y(q),6,0,7);g.fill();
+ g.restore();
+ g.fillStyle=css('--vtx');g.font='bold '+(W>380?14:12)+'px sans-serif';g.textAlign='left';
+ const tx=Math.min(X(p)+10,W-90),ty=Math.max(16,Math.min(W-6,Y(q)-10));ft(g,'頂点 ('+num(p)+', '+num(q)+')',tx,ty)}
+
+/* ① */
+function upd1(){
+ const a=+$('a1').value,p=+$('p1').value,q=+$('q1').value;
+ if(a===0){$('a1').value=0.5;return upd1()}
+ [['a1o',a],['p1o',p],['q1o',q]].forEach(([i,v])=>$(i).value=num(v));
+ $('eq1').textContent=vform(a,p,q);
+ const b=-2*a*p,c=a*p*p+q;
+ $('f1').innerHTML=`<li>頂点は <em>(${num(p)}, ${num(q)})</em></li><li>軸は <em>直線 x = ${num(p)}</em></li><li>グラフは <em>${a>0?'下に凸(上に開く)':'上に凸(下に開く)'}</em>、|a| が大きいほど細くなる</li><li>展開すると <em>${gform(a,b,c)}</em></li><li>y切片は <em>${num(c)}</em></li><li>${a>0?'最小値':'最大値'}は <em>${num(q)}</em>(x = ${num(p)} のとき)</li>`;
+ VM=false;view(p,q,[p],[q]);draw($('c1'),a,p,q,$('ref1').checked)}
+['a1','p1','q1','ref1'].forEach(i=>$(i).addEventListener('input',upd1));
+
+/* ② */
+let P=null;
+const pf=t=>{t=String(t).replace('−','-').trim();if(t.includes('/')){const s=t.split('/');return parseFloat(s[0])/parseFloat(s[1])}return t===''?NaN:Number(t)};
+function new2(u){
+ let a,b,m,c;if(u){a=u[0];b=u[1];c=u[2];m=b/(2*a)}else{a=[1,-1,2,-2][Math.floor(Math.random()*4)];m=0;while(!m)m=Math.floor(Math.random()*9)-4;c=Math.floor(Math.random()*9)-4;b=2*a*m}
+ const q=c-a*m*m,A=coef(a),C=c<0?'− '+num(-c):'+ '+num(c),I='<input autocomplete="off">',B='<button>確認</button>';
+ P={a,p:-m,q,s:0,ans:[[a,2*m,c],[m,m*m],[m,q],[-m,q]],hints:[
+  `x² の係数をかっこの外に出すよ(この式では a = ${num(a)})。x の項の係数は ${num(2*a*m)} ÷ ${num(a)}、定数項 ${num(c)} はそのまま外に残るよ。`,
+  `x の係数 ${num(2*m)} の半分を使って (x + □)² を作ろう。展開すると余分な □² が出るので、引いておくよ。`,
+  `かっこの外は a × (−${num(m*m)}) + ${num(c)} を計算(a = ${num(a)})。かっこの中は②と同じ (x + ${num(m)}) だよ。`,
+  `頂点の x 座標は、かっこの中が 0 になる x だよ。(x + ${num(m)}) = 0 を解くと?`]};
+ $('eq2').textContent=gform(a,b,c);
+ $('st2').innerHTML=
+ `<div data-s="0"><small>① x² と x の項を a でくくろう(定数項はそのまま外へ)</small>y = ${I}(x² + ${I}x) + ${I} ${B}</div>`+
+ `<div data-s="1" hidden><small>② かっこの中を (x + □)² の形にしよう(足した分は引く)</small>y = ${A}{(x + ${I})² − ${I}} ${C} ${B}</div>`+
+ `<div data-s="2" hidden><small>③ かっこの外を計算して整理しよう</small>y = ${A}(x + ${I})² + ${I} ${B}</div>`+
+ `<div data-s="3" hidden><small>④ 頂点の座標を答えよう(かっこの中が 0 になる x に注目)</small>頂点 ( ${I} , ${I} ) ${B}</div>`;
+ $('msg2').textContent='';PX=PY=0;r2()}
+function r2(){if(!P)return new2();const f=P.s>=4;CX=(f?P.p:0)+PX;CY=(f?P.q:0)+PY;draw($('c2'),P.a,P.p,P.q,false,!f)}
+$('st2').onclick=e=>{const bt=e.target.closest('button');if(!bt||!P)return;
+ const d=bt.parentElement,s=+d.dataset.s,ins=[...d.querySelectorAll('input')];let ok=true;
+ ins.forEach((x,i)=>{const v=pf(x.value),g=!isNaN(v)&&Math.abs(v-P.ans[s][i])<1e-9;x.className=g?'ok':'ng';if(!g)ok=false});
+ if(!ok){$('msg2').textContent='おしい!ヒントも使ってもう一度考えてみよう。';return}
+ ins.forEach(x=>x.disabled=true);bt.remove();P.s=s+1;
+ if(P.s<4){$('st2').children[P.s].hidden=false;$('msg2').textContent='正解!次のステップへ。'}
+ else{$('msg2').textContent='完成!頂点は ('+num(P.p)+', '+num(P.q)+') 。グラフをつかんで動かして確かめよう。';r2()}};
+$('hint2').onclick=()=>{if(P)$('msg2').textContent=P.s<4?P.hints[P.s]:'もう全部できているよ!'};
+$('new2').onclick=()=>new2();
+$('use2').onclick=()=>{const v=['ua','ub','uc'].map(i=>pf($(i).value));if(v.some(x=>isNaN(x)||!isFinite(x))||v[0]===0){$('msg2').textContent='a, b, c に数を入れてね(a は 0 以外。分数は 1/2 のように入力できます)。';return}PX=PY=0;new2(v)};
+
+/* 最大・最小 */
+function upd4(src){
+ let a=+$('a4').value;if(a===0){$('a4').value=a=0.5}
+ const vm=$('var4').value;if(vm!=='0')$('dm4').checked=true;$('dm4').disabled=vm!=='0';
+ let p=+$('p4').value,q=+$('q4').value;const dm=$('dm4').checked,hide=$('hide4').checked;
+ let lo=+$('lo4').value,hi=+$('hi4').value;const w=+$('w4').value;
+ if(vm==='dom')hi=lo+w;else if(vm!=='free'&&hi<=lo){if(src==='lo4'){hi=lo+1;$('hi4').value=hi}else{lo=hi-1;$('lo4').value=lo}}
+ let T=0,fc=null,bad=false;if(vm==='free'){T=+$('t4').value;const g=k=>[pf($('f'+k+'1').value)||0,pf($('f'+k+'0').value)||0],ev=c=>c[0]*T+c[1],pq=parsePoly($('fq').value);$('fq').style.borderColor=pq?'':'var(--ng)';fc={p:g('p'),q:pq||[0],l:g('l'),h:g('h')};p=ev(fc.p);q=fc.q.reduce((s,k,i)=>s+k*Math.pow(T,i),0);lo=ev(fc.l);hi=ev(fc.h);if(hi<lo){bad=true;hi=lo}}
+ [['a4',a],['p4',p],['q4',q],['lo4',lo],['hi4',hi],['w4',w],['t4',T]].forEach(([i,v])=>$(i+'o').value=num(v));
+ $('dom4').hidden=!dm||vm==='free';$('f4').hidden=hide;
+ VM=vm!=='0';$('p4').previousElementSibling.textContent=vm==='axis'?'t':'p';$('lo4').previousElementSibling.textContent=vm==='dom'?'t':'x≧';$('hirow').hidden=vm==='dom';$('wrow').hidden=vm!=='dom';$('p4').parentElement.hidden=vm==='free';$('q4').parentElement.hidden=vm==='free';$('free4').hidden=vm!=='free';
+ const f=x=>a*(x-p)*(x-p)+q;
+ $('eq4').innerHTML='<div><small style="font-size:.8rem;color:var(--sub);font-weight:400">関数</small><br>'+(vm==='free'?fnT(a,fc)+'  (t = '+num(T)+')':vm==='axis'?vform(a,0,q).replace('x²','(x − t)²').replace('x²','x²')+'  (t = '+num(p)+')':vform(a,p,q))+'</div>'+(dm?'<div style="margin-top:6px;padding-top:6px;border-top:2px dashed var(--line)"><small style="font-size:.8rem;color:var(--sub);font-weight:400">定義域</small><br>'+(vm==='free'?lin(fc.l)+' ≦ x ≦ '+lin(fc.h)+'  (t = '+num(T)+')':vm==='dom'?'t ≦ x ≦ t + '+num(w)+'  (t = '+num(lo)+')':num(lo)+' ≦ x ≦ '+num(hi))+'</div>':'');
+ if(!dm){
+  $('f4').innerHTML=`<li>頂点は <em>(${num(p)}, ${num(q)})</em>、<em>${a>0?'下に凸':'上に凸'}</em></li><li>${a>0?'最小値':'最大値'}は <em>${num(q)}</em>(x = ${num(p)} のとき)</li><li>${a>0?'最大値':'最小値'}は <em>なし</em>(x を${a>0?'大きく':'大きく(または小さく)'}すると y は限りなく${a>0?'大きく':'小さく'}なる)</li>`;
+  view(p,q,[p],[q]);draw($('c4'),a,p,q,false);return}
+ const inside=p>=lo&&p<=hi,pts=inside?[lo,hi,p]:[lo,hi],v=pts.map(f),M=Math.max(...v),m=Math.min(...v);
+ const xsM=pts.filter(x=>Math.abs(f(x)-M)<1e-9),xsm=pts.filter(x=>Math.abs(f(x)-m)<1e-9);
+ $('f4').innerHTML=`<li>軸 x = ${num(p)} は定義域の <em>${inside?'中':'外'}</em></li><li>両端:x = ${num(lo)} で y = ${num(f(lo))}、x = ${num(hi)} で y = ${num(f(hi))}</li>${inside?`<li>頂点:x = ${num(p)} で y = ${num(q)}</li>`:''}<li>最大値 <em>${num(M)}</em>(x = ${xsM.map(num).join('、')})</li><li>最小値 <em>${num(m)}</em>(x = ${xsm.map(num).join('、')})</li><li>${inside?'頂点が定義域に入るので、頂点と両端の3か所を比べる':'頂点が定義域の外なので、両端の2か所だけを比べる'}</li>`;
+ if(bad)$('f4').innerHTML='<li>この t の値では、定義域の左端が右端より大きくなるので、定義域が成り立ちません。</li>';if(vm!=='0')$('f4').insertAdjacentHTML('beforeend',cases(vm,a,p,q,lo,hi,w,fc,bad));
+ view(p,q,[lo,hi,p],[q].concat(Math.max(Math.abs(M),Math.abs(m))<=2*Math.max(Math.abs(lo),Math.abs(hi),8)?[M,m]:[]));draw($('c4'),a,p,q,false);
+ const cv=$('c4'),g=cv.getContext('2d'),W=cv.clientWidth,u=W/(2*R),X=x=>(x-CX+R)*u,Y=y=>(CY+R-y)*u;
+ g.globalAlpha=.75;g.fillStyle=css('--card');g.fillRect(0,0,X(lo),W);g.fillRect(X(hi),0,W-X(hi),W);g.globalAlpha=1;
+ g.strokeStyle=css('--axis');g.lineWidth=6;g.beginPath();g.moveTo(X(lo),Y(0));g.lineTo(X(hi),Y(0));g.stroke();
+ g.strokeStyle=css('--curve');g.lineWidth=4;g.beginPath();let on=false;
+ for(let x=lo;x<=hi+1e-9;x+=0.05){const y=f(x);if(Math.abs(y-CY)>R*3){on=false;continue}if(on)g.lineTo(X(x),Y(y));else g.moveTo(X(x),Y(y));on=true}g.stroke();
+ g.fillStyle=css('--curve');[lo,hi].forEach(x=>{g.beginPath();g.arc(X(x),Y(f(x)),5,0,7);g.fill()});
+ if(!hide){g.font='bold 13px sans-serif';g.textAlign='left';
+  [[M,xsM[0],'最大',css('--ng')],[m,xsm[0],'最小',css('--ok')]].forEach(([y,x,t,col])=>{g.fillStyle=col;g.beginPath();g.arc(X(x),Y(y),7,0,7);g.fill();ft(g,t+' '+num(y),Math.min(X(x)+10,W-84),Math.max(16,Math.min(W-6,Y(y)-10)))})}}
+function poly(c){let s='';const sp=['','t','t²','t³','t⁴','t⁵','t⁶','t⁷','t⁸'];for(let d=c.length-1;d>=0;d--){const k=c[d];if(Math.abs(k)<1e-9)continue;const ab=Math.abs(k),m=d&&Math.abs(ab-1)<1e-9?'':num(ab);s+=(s?(k>0?' + ':' − '):(k<0?'−':''))+m+sp[d]}return s||'0'}
+function lin(c){return poly([c[1],c[0]])}
+function fnT(a,fc){const xm=c=>{const c1=c[0],c0=c[1];if(!c1&&!c0)return'x';if(!c0)return'x '+(c1>0?'− ':'+ ')+lin([Math.abs(c1),0]);if(!c1)return'x '+(c0>0?'− ':'+ ')+num(Math.abs(c0));return'x − ('+lin(c)+')'},
+ ad=q=>{const nz=q.filter(k=>Math.abs(k)>1e-9);if(!nz.length)return'';if(nz.length===1){const d=q.findIndex(k=>Math.abs(k)>1e-9);return(nz[0]>0?' + ':' − ')+poly(q.map((k,i)=>i===d?Math.abs(k):0))}return' + ('+poly(q)+')'},s=xm(fc.p);
+ return 'y = '+coef(a)+(s==='x'?'x':'('+s+')')+'²'+ad(fc.q)}
+function cases2(a,fc,bad){
+ const E=1e-9,T=+$('t4').value,up=a>0,L=(c,t)=>c[0]*t+c[1],mid=[(fc.l[0]+fc.h[0])/2,(fc.l[1]+fc.h[1])/2];
+ const rs=[];[[fc.p,fc.l],[fc.p,fc.h],[fc.p,mid],[fc.h,fc.l]].forEach(([x,y])=>{const k=x[0]-y[0];if(Math.abs(k)>E)rs.push(-(x[1]-y[1])/k)});
+ const bs=[...new Set(rs.map(r=>Math.round(r*1e9)/1e9))].sort((x,y)=>x-y),pts=[-Infinity,...bs,Infinity],iv=[];
+ for(let i=0;i<pts.length-1;i++){const A=pts[i],B=pts[i+1];iv.push({A,B,s:A===-Infinity?(B===Infinity?0:B-1):B===Infinity?A+1:(A+B)/2})}
+ const cand=(s,k)=>{const p=L(fc.p,s),l=L(fc.l,s),h=L(fc.h,s);if(h<l-E)return'inv';if(k)return p<l?'lo':p>h?'hi':'v';return p<(l+h)/2?'hi':'lo'};
+ const ye=e=>{const u=e[0]-fc.p[0],v=e[1]-fc.p[1],r=[a*v*v,2*a*u*v,a*u*u];fc.q.forEach((k,i)=>r[i]=(r[i]||0)+k);return r},yv=fc.q;
+ const Y=c=>c==='v'?yv:ye(c==='lo'?fc.l:fc.h),X=c=>lin(c==='v'?fc.p:c==='lo'?fc.l:fc.h);
+ const cond=(A,B,ia,ib)=>A===-Infinity&&B===Infinity?'すべての t':A===-Infinity?'t '+(ib?'≦':'&lt;')+' '+num(B):B===Infinity?'t '+(ia?'≧':'&gt;')+' '+num(A):num(A)+' '+(ia?'≦':'&lt;')+' t '+(ib?'≦':'&lt;')+' '+num(B);
+ const inS=(z,ia,ib)=>(z.A===-Infinity||(ia?T>=z.A-E:T>z.A+E))&&(z.B===Infinity||(ib?T<=z.B+E:T<z.B-E));
+ const li=(on,s,dim)=>`<li${on?' style="background:var(--vtx);color:#fff"':dim?' style="opacity:.7"':''}>${s}</li>`;
+ const rows=(k,name)=>{const g=[];iv.forEach(v=>{const c=cand(v.s,k),z=g[g.length-1];if(z&&z.c===c)z.B=v.B;else g.push({c,A:v.A,B:v.B})});
+  let o='<li><b>【'+name+'】</b></li>';
+  g.forEach((z,i)=>{const pv=g[i-1],nx=g[i+1],ia=z.c!=='inv'&&!!((k&&z.c==='v')||(pv&&pv.c==='inv')),ib=z.c!=='inv'&&!!((k&&z.c==='v')||(nx&&nx.c==='inv'));
+   if(!k&&pv&&pv.c!=='inv'&&z.c!=='inv'&&pv.c!==z.c)o+=li(Math.abs(T-z.A)<E,'t = '+num(z.A)+' のとき x = '+X('lo')+' と '+X('hi')+'、y = '+poly(Y('lo')));
+   o+=z.c==='inv'?li(inS(z,false,false),cond(z.A,z.B,false,false)+' のとき 定義域が成り立たない(左端 > 右端)',1):li(inS(z,ia,ib),cond(z.A,z.B,ia,ib)+' のとき x = '+X(z.c)+'、y = '+poly(Y(z.c)))});
+  return o};
+ return '<li style="background:none;padding-left:0"><b>▼ t の値で場合分け</b></li>'+rows(true,up?'最小値':'最大値')+rows(false,up?'最大値':'最小値')}
+$('free4').innerHTML='<b style="font-size:.9rem">t の式(○ t + □ の形で入力)</b>'+[['p','軸 p','1','0'],['q','頂点の y 座標 q','0','1'],['l','定義域の左端','0','-1'],['h','定義域の右端','0','3']].map(([k,n,a,b])=>`<div class="ctl" style="gap:4px 6px;margin:4px 0;flex-wrap:nowrap"><b style="min-width:8.5em;font-size:.9rem">${n} =</b><input class="num" id="f${k}1" value="${a}" style="width:3.6em"><b>t +</b><input class="num" id="f${k}0" value="${b}" style="width:3.6em"></div>`).join('')+'<div class="row"><b>t</b><input type="range" id="t4" min="-8" max="8" step="1" value="1"><output id="t4o"></output></div>';
+function parsePoly(s){s=String(s).replace(/[\s()*]/g,'').replace(/−/g,'-').replace(/²/g,'^2').replace(/³/g,'^3');if(!s)return[0];
+ const re=/([+-]?)((?:\d+\.?\d*|\.\d+)(?:\/\d+)?)?(t(?:\^(\d+))?)?/y,c=[];let i=0;
+ while(i<s.length){re.lastIndex=i;const m=re.exec(s);if(!m||!m[0]||(!m[2]&&!m[3]))return null;const d=m[3]?(m[4]?+m[4]:1):0,v=(m[2]?pf(m[2]):1)*(m[1]==='-'?-1:1);if(isNaN(v)||d>8)return null;c[d]=(c[d]||0)+v;i=re.lastIndex}
+ const r=[];for(let k=0;k<Math.max(c.length,1);k++)r.push(c[k]||0);return r}
+$('fq1').closest('.ctl').outerHTML='<div class="ctl" style="gap:4px 6px;margin:4px 0;flex-wrap:nowrap"><b style="min-width:8.5em;font-size:.9rem">頂点の y 座標 q =</b><input class="num" id="fq" value="t^2 + 1" style="width:11em;text-align:left"></div><p class="hint" style="margin:0 0 4px">q は t の式を何次でも入力できます(例: t^2 - 3t + 1、(1/2)t^3 - 4)</p>';
+document.querySelectorAll('#free4 input').forEach(i=>i.addEventListener('input',()=>upd4()));
+function cases(vm,a,p,q,lo,hi,w,fc,bad){if(vm==='free')return cases2(a,fc,bad);
+ const up=a>0,sg=n=>n<0?' − '+num(-n):n>0?' + '+num(n):'',tk=k=>k===0?'':(k>0?' + ':' − ')+num(Math.abs(k)),
+ L=(c,x,y,on)=>`<li${on?' style="background:var(--vtx);color:#fff"':''}>${c} のとき x = ${x}、y = ${y}</li>`,
+ H=s=>`<li><b>【${s}】</b></li>`,near=up?'最小値':'最大値',far=up?'最大値':'最小値',eq=(x,y)=>Math.abs(x-y)<1e-9;
+ let o='<li style="background:none;padding-left:0"><b>▼ 文字 t があるときは、t の値で場合分けする</b></li>';
+ if(vm==='axis'){const e=x0=>coef(a)+'('+num(x0)+' − t)²'+sg(q),mid=(lo+hi)/2,n=p<lo?0:p>hi?2:1,f=eq(p,mid)?1:p<mid?0:2;
+  o+=H(near)+L('t < '+num(lo),num(lo),e(lo),n===0)+L(num(lo)+' ≦ t ≦ '+num(hi),'t',num(q),n===1)+L('t > '+num(hi),num(hi),e(hi),n===2)
+   +H(far)+L('t < '+num(mid),num(hi),e(hi),f===0)+L('t = '+num(mid),num(lo)+' と '+num(hi),e(lo),f===1)+L('t > '+num(mid),num(lo),e(lo),f===2)}
+ else{const eL=coef(a)+'(t'+tk(-p)+')²'+sg(q),eR=coef(a)+'(t'+tk(w-p)+')²'+sg(q),c1=p-w,c2=p-w/2,n=lo<c1?0:lo>p?2:1,f=eq(lo,c2)?1:lo<c2?0:2,tw='t + '+num(w);
+  o+=H(near)+L('t < '+num(c1),tw,eR,n===0)+L(num(c1)+' ≦ t ≦ '+num(p),num(p),num(q),n===1)+L('t > '+num(p),'t',eL,n===2)
+   +H(far)+L('t < '+num(c2),'t',eL,f===0)+L('t = '+num(c2),'t と '+tw,eL,f===1)+L('t > '+num(c2),tw,eR,f===2)}
+ return o}
+['a4','p4','q4','lo4','hi4','w4','var4','dm4','hide4'].forEach(i=>$(i).addEventListener('input',()=>upd4(i)));
+
+/* ③ */
+let Q=null,tot=0,hit=0,done=false;
+const rnd=n=>Math.floor(Math.random()*(2*n+1))-n,pickOf=l=>l[Math.floor(Math.random()*l.length)];
+const mk=(ok,c)=>{const o=[ok];for(const s of c)if(o.length<4&&!o.includes(s))o.push(s);return o.sort(()=>Math.random()-.5)};
+const pt=(x,y)=>'('+num(x)+', '+num(y)+')';
+function rq(){$('q3t').textContent=Q.title;$('h3').textContent=Q.hint;$('qbox').hidden=!Q.box;$('c3').hidden=!!Q.box;
+ if(Q.box)$('qbox').innerHTML=Q.box;else draw($('c3'),Q.a,Q.p,Q.q,false)}
+function dq(){if(Q)rq()}
+function newQ(){
+ const t=pickOf(['g','v','e','m','d','x']);if(t==='g')return newQ0();
+ const a=pickOf([1,-1,2,-2,0.5,-0.5]),p=rnd(4),q=rnd(4),f=x=>a*(x-p)*(x-p)+q,sm='<small style="font-size:.8rem;color:var(--sub);font-weight:400">';
+ let title,box=vform(a,p,q),ans,c,ok,hint;
+ if(t==='v'){title='【頂点】この関数の頂点の座標は?';ans=pt(p,q);c=[pt(-p,q),pt(p,-q),pt(-p,-q),pt(q,p),pt(p+1,q),pt(p,q+1)];
+  ok='正解!(x − p)² の p が頂点のx座標。かっこの中は符号が逆になるよ。';hint='ヒント:(x − 2)² なら、x = 2 のときかっこの中が 0 になるよ。'}
+ else if(t==='x'){title='【軸】この放物線の軸(対称軸)の式は?';ans='x = '+num(p);c=['x = '+num(-p),'y = '+num(q),'x = '+num(q),'y = '+num(p),'x = '+num(p+1),'x = '+num(p-1)];
+  ok='正解!軸は頂点を通る縦の直線 x = '+num(p)+' だね。';hint='ヒント:軸は頂点の x 座標を通る縦の直線だよ。'}
+ else if(t==='e'){let m=pickOf([-4,-3,-2,-1,1,2,3,4]);const a2=pickOf([1,-1,2,-2]),c0=rnd(4),q2=c0-a2*m*m;
+  title='【平方完成】この式を y = a(x − p)² + q の形に直すと?';box=gform(a2,2*a2*m,c0);ans=vform(a2,-m,q2);
+  c=[vform(a2,m,q2),vform(a2,-m,c0),vform(a2,-m,c0+a2*m*m),vform(-a2,-m,q2),vform(a2,m,c0)];
+  ok='正解!a でくくって平方完成すると頂点は '+pt(-m,q2)+' になるね。';hint='ヒント:x の係数の半分を使って (x + □)² を作り、余分な分を引こう。';Object.assign(window,{_a:a2,_p:-m,_q:q2})}
+ else if(t==='m'){const mn=pickOf([true,false]),has=mn===(a>0),w=mn?'最小値':'最大値';
+  title='【最大・最小】この関数の'+w+'は?(定義域はすべての実数)';ans=has?num(q):'なし';
+  c=has?['なし',num(-q),num(p),num(q+1),num(q-1)]:[num(q),num(-q),num(p),num(q+1),num(q-1)];
+  ok=has?'正解!'+(a>0?'下に凸':'上に凸')+'で頂点が '+pt(p,q)+' だから、'+w+'は '+num(q)+'。':'正解!'+(a>0?'下に凸':'上に凸')+'なので、'+w+'はなし(y はいくらでも'+(a>0?'大きく':'小さく')+'なる)。';
+  hint='ヒント:a が正なら下に凸、負なら上に凸。頂点が最大または最小になるよ。'}
+ else{const lo=Math.floor(Math.random()*7)-4,hi=lo+2+Math.floor(Math.random()*4),mx=pickOf([true,false]),w=mx?'最大値':'最小値',ins=p>=lo&&p<=hi,v=(ins?[lo,hi,p]:[lo,hi]).map(f),T=mx?Math.max(...v):Math.min(...v);
+  title='【定義域あり】この関数の'+w+'は?';box='<div>'+sm+'関数</small><br>'+vform(a,p,q)+'</div><div style="margin-top:6px;padding-top:6px;border-top:2px dashed var(--line)">'+sm+'定義域</small><br>'+num(lo)+' ≦ x ≦ '+num(hi)+'</div>';
+  ans=num(T);c=[num(f(lo)),num(f(hi)),num(q),num(-T),num(T+1),num(T-1)];
+  ok='正解!'+(ins?'軸 x = '+num(p)+' が定義域の中なので、頂点と両端を比べた結果、'+w+'は ':'軸 x = '+num(p)+' が定義域の外なので、両端を比べた結果、'+w+'は ')+ans+'。';
+  hint='ヒント:まず軸 x = '+num(p)+' が定義域の中か外かを確かめて、両端の値も計算しよう。'}
+ const opts=mk(ans,c);
+ Q={a,p,q,ans,opts,box,title,ok,hint};done=false;
+ $('ans3').innerHTML='';opts.forEach(o=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>pick(b,o);$('ans3').appendChild(b)});
+ $('msg3').textContent='';$('next3').hidden=true;rq()}
+function newQ0(){
+ const A=[1,-1,2,-2,0.5,-0.5],r=n=>Math.floor(Math.random()*(2*n+1))-n;
+ const a=A[Math.floor(Math.random()*A.length)],p=r(4),q=r(4);
+ const set=new Map([[vform(a,p,q),1]]),cand=[[a,-p,q],[a,p,-q],[-a,p,q],[a,-p,-q],[a,p+1,q],[a,p,q+1],[a,p-1,q],[a,p,q-1]];
+ const opts=[vform(a,p,q)];
+ for(const c of cand){if(opts.length>=4)break;const s=vform(...c);if(!set.has(s)){set.set(s,1);opts.push(s)}}
+ opts.sort(()=>Math.random()-.5);
+ Q={a,p,q,ans:vform(a,p,q),opts};done=false;
+ $('ans3').innerHTML='';opts.forEach(o=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>pick(b,o);$('ans3').appendChild(b)});
+ $('msg3').textContent='';$('next3').hidden=true;Object.assign(Q,{title:'このグラフの式はどれ?',hint:'ヒント:頂点の位置と、上に開くか下に開くかを見よう。',ok:'正解!頂点が ('+num(p)+', '+num(q)+') だから、この式になるね。'});rq()}
+function pick(b,o){
+ if(done)return;tot++;
+ if(o===Q.ans){hit++;done=true;b.classList.add('ok');$('msg3').textContent=Q.ok;$('next3').hidden=false}
+ else{b.classList.add('ng');b.disabled=true;$('msg3').textContent='おしい!頂点の位置と開く向きをもう一度見てみよう。'}
+ $('score3').textContent='正解 '+hit+' / '+tot}
+$('next3').onclick=newQ;
+
+/* tabs */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
+ ['t1','t2','t4','t3'].forEach(t=>$(t).hidden=t!==b.dataset.t);PX=PY=0;setR(b.dataset.t);
+ ({t1:upd1,t2:r2,t4:upd4,t3:()=>Q?dq():newQ()})[b.dataset.t]()});
+addEventListener('resize',()=>{const t=document.querySelector('nav [aria-selected=true]').dataset.t;setR(t);({t1:upd1,t2:r2,t4:upd4,t3:()=>Q&&dq()})[t]()});
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>dispatchEvent(new Event('resize')));
+function setR(t){const on=t==='t1'||t==='t4';$('rngw').hidden=!on;R=on?Math.max(2,Math.round(+$('rng').value)||8):8;CX=CY=0}
+$('rng').addEventListener('change',()=>dispatchEvent(new Event('resize')));
+$('ctr').addEventListener('change',()=>{PX=PY=0;dispatchEvent(new Event('resize'))});
+$('pan0').onclick=()=>{PX=PY=0;dispatchEvent(new Event('resize'))};
+document.querySelectorAll('.row').forEach(r=>{const s=r.querySelector('input[type=range]'),o=r.querySelector('output');if(!s||!o)return;
+ const n=document.createElement('input');n.type='text';n.id=o.id;n.className='num';n.step='any';n.setAttribute('aria-label',s.id+' の値');o.replaceWith(n);
+ n.addEventListener('change',()=>{const t=n.value.replace('−','-').trim(),v=t.includes('/')?parseFloat(t.split('/')[0])/parseFloat(t.split('/')[1]):parseFloat(t);if(isNaN(v)||!isFinite(v)){n.value=num(+s.value);return}
+  if(v<+s.min)s.min=v;if(v>+s.max)s.max=v;
+  if(Math.abs(v/+s.step-Math.round(v/+s.step))>1e-9)s.step='any';
+  s.value=v;s.dispatchEvent(new Event('input'))})});
+[['c1',()=>upd1()],['c2',()=>r2()],['c4',()=>upd4()]].forEach(([id,f])=>{const cv=$(id);let d=null;cv.style.touchAction='none';cv.style.cursor='grab';
+ cv.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY,px:PX,py:PY};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
+ cv.addEventListener('pointermove',e=>{if(!d)return;const u=cv.clientWidth/(2*R);PX=d.px-(e.clientX-d.x)/u;PY=d.py+(e.clientY-d.y)/u;f()});
+ const end=()=>{d=null;cv.style.cursor='grab'};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end)});
+const FR=/(−?\d+)\/(\d+)/;
+function conv(root){if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),L=[];let n;
+ while(n=w.nextNode())if(FR.test(n.nodeValue)&&!(n.parentElement&&n.parentElement.closest('script,style,.fr')))L.push(n);
+ L.forEach(n=>{const f=document.createDocumentFragment();n.nodeValue.split(/(−?\d+\/\d+)/).forEach(t=>{const m=t.match(/^(−?\d+)\/(\d+)$/);
+  if(m){const s=document.createElement('span');s.className='fr';s.innerHTML='<i>'+m[1]+'</i><i>'+m[2]+'</i>';f.appendChild(s)}else if(t)f.appendChild(document.createTextNode(t))});n.replaceWith(f)})}
+new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='characterData')conv(m.target.parentNode);else m.addedNodes.forEach(x=>conv(x.nodeType===1?x:x.parentNode))})).observe(document.body,{childList:true,subtree:true,characterData:true});
+upd1();
+</script>
+</body>
+</html>
